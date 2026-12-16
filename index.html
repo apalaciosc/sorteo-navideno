@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El secreto: intercambio navideño</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7f0;--bg2:#fde8e8;--card:#fff;--ink:#3a1620;--mut:#7d5a5f;--line:#f1cfcf;--acc:#c62828;--grn:#1b7a3d;--gold:#e0a800}
+@media (prefers-color-scheme:dark){:root{--bg:#10261a;--bg2:#2a1216;--card:#1d3326;--ink:#fdf1ee;--mut:#c9b3b0;--line:#3b5a47;--acc:#ef5350;--grn:#66bb6a;--gold:#ffd54f}}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 55%);background-color:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-20px;color:#fff;opacity:.85;text-shadow:0 0 3px rgba(0,0,0,.25);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+main{position:relative;z-index:1;width:100%;max-width:460px;padding:26px 18px 40px;text-align:center}
+.lights{letter-spacing:6px;font-size:1.1rem;margin-bottom:4px}
+h1{font-size:1.9rem;margin:4px 0;color:var(--acc)}
+p{color:var(--mut);margin:6px 0 18px;line-height:1.45}
+.rules{background:var(--card);border:2px dashed var(--grn);border-radius:20px;padding:16px 16px 14px;margin:0 0 22px;text-align:left}
+.rules h2{margin:0 0 10px;font-size:1.05rem;color:var(--grn);text-align:center}
+.rules ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding:8px 0 8px 40px;line-height:1.4}
+.rules li::before{content:counter(r);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center}
+.remind{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--gold);color:#3a2a00;font-weight:700;text-align:center}
+.pick-title{font-weight:700;margin:0 0 12px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer}
+.name{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:16px 8px;font-size:1.05rem;font-weight:600;transition:transform .1s,border-color .1s}
+.name:hover{border-color:var(--acc);transform:translateY(-2px)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:26px 18px}
+.go{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:1.05rem;font-weight:700;margin-top:6px}
+.go:disabled{opacity:.5}
+.link{background:none;border:0;color:var(--mut);margin-top:16px;text-decoration:underline}
+.swatch{width:150px;height:150px;border-radius:50%;margin:10px auto 14px;border:6px solid var(--card);box-shadow:0 0 0 3px var(--gold),0 10px 26px rgba(0,0,0,.2);background:#ccc;transition:background .12s}
+.cname{font-size:2.1rem;font-weight:800;margin:0}
+.hint{font-size:.85rem;margin-top:16px;margin-bottom:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <div class="lights" aria-hidden="true">🎄🎅🎁🦌⭐</div>
+  <h1>El secreto</h1>
+  <p id="sub">Intercambio de regalos navideño: descubre el color que te tocó.</p>
+
+  <section id="pick">
+    <div class="rules">
+      <h2>🎄 Indicaciones</h2>
+      <ol>
+        <li>El presupuesto mínimo es 5 soles.</li>
+        <li>Se compra regalo para todos los demás participantes.</li>
+      </ol>
+      <div class="remind">🎁 Recuerda: debe ser un detalle útil o divertido</div>
+    </div>
+    <p class="pick-title">Elige tu nombre para empezar:</p>
+    <div class="grid" id="names"></div>
+  </section>
+
+  <section id="me" class="panel" hidden>
+    <h2 id="hello" style="margin:0 0 6px"></h2>
+    <p id="msg">¿Listo para descubrir tu color secreto?</p>
+    <div class="swatch" id="sw" hidden></div>
+    <p class="cname" id="cn" hidden></p>
+    <button class="go" id="reveal">Revelar mi color 🎅</button>
+    <p class="hint" id="hint" hidden>Guárdalo en secreto. Si vuelves a entrar con tu nombre, verás el mismo color.<br>🎁 Recuerda: debe ser un detalle útil o divertido.</p>
+    <div><button class="link" id="back">← Volver</button></div>
+  </section>
+</main>
+<script>
+const PEOPLE=["Daniel","Ana Valeria","Ana Braga","Álvaro","Angélica","Angely"];
+const COLORS=[
+ {n:"Rojo",c:"#e53935"},{n:"Azul",c:"#1e88e5"},{n:"Verde",c:"#43a047"},
+ {n:"Amarillo",c:"#fdd835"},{n:"Morado",c:"#8e24aa"},{n:"Naranja",c:"#fb8c00"}
+];
+/* Semilla del sorteo: es la misma para todos, así el resultado coincide en cada celular.
+   Si quieres repetir el sorteo, cambia este texto por cualquier otro. */
+const SEED="0148fa138ba98ce09d99844a";
+
+const $=id=>document.getElementById(id);
+let current=null, busy=false;
+
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return h>>>0;}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function assign(){
+  const r=rng(hash(SEED)), cols=COLORS.slice();
+  for(let i=cols.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cols[i],cols[j]]=[cols[j],cols[i]];}
+  const m={}; PEOPLE.forEach((p,i)=>m[p]=cols[i]); return m;
+}
+const MAP=assign();
+
+for(let i=0;i<22;i++){
+  const s=document.createElement("i");
+  s.textContent=i%3?"❄":"❅";
+  s.style.left=Math.random()*100+"%";
+  s.style.fontSize=(10+Math.random()*14)+"px";
+  s.style.animationDuration=(7+Math.random()*9)+"s";
+  s.style.animationDelay=(-Math.random()*14)+"s";
+  $("snow").appendChild(s);
+}
+PEOPLE.forEach(p=>{
+  const b=document.createElement("button");
+  b.className="name"; b.textContent=p; b.onclick=()=>choose(p);
+  $("names").appendChild(b);
+});
+function choose(p){
+  current=p;
+  $("pick").hidden=true; $("sub").hidden=true; $("me").hidden=false;
+  $("hello").textContent="¡Feliz Navidad, "+p+"! 🎄";
+  $("msg").hidden=false;
+  $("sw").hidden=true; $("cn").hidden=true; $("hint").hidden=true;
+  $("reveal").hidden=false; $("reveal").disabled=false;
+}
+$("back").onclick=()=>{
+  if(busy) return;
+  current=null; $("me").hidden=true; $("pick").hidden=false; $("sub").hidden=false;
+};
+$("reveal").onclick=()=>{
+  if(busy||!current) return;
+  busy=true; $("reveal").disabled=true; $("msg").hidden=true;
+  const fin=MAP[current], sw=$("sw"), cn=$("cn"); sw.hidden=false; cn.hidden=false;
+  let i=0;
+  const t=setInterval(()=>{
+    const k=COLORS[Math.floor(Math.random()*COLORS.length)];
+    sw.style.background=k.c; cn.textContent="…";
+    if(++i>=16){
+      clearInterval(t);
+      sw.style.background=fin.c; cn.textContent=fin.n;
+      $("reveal").hidden=true; $("hint").hidden=false; busy=false;
+    }
+  },110);
+};
+</script>
+</body>
+</html>
